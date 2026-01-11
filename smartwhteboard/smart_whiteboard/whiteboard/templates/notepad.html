@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<section class="tool-page">
+    <div class="tool-header">
+        <h1>📝 Notepad</h1>
+        <p>Lightweight notes, ideas, and to‑dos in a simple editor.</p>
+    </div>
+
+    <div class="notepad-layout">
+        <div class="notepad-editor">
+            <div class="format-toolbar">
+                <button type="button" class="btn-secondary format-btn" data-cmd="bold"><strong>B</strong></button>
+                <button type="button" class="btn-secondary format-btn" data-cmd="italic"><em>I</em></button>
+                <button type="button" class="btn-secondary format-btn" data-cmd="underline"><u>U</u></button>
+            </div>
+            <div id="noteText" class="note-editor" contenteditable="true" aria-label="Rich text note editor"></div>
+            <div class="editor-actions">
+                <button id="clearNoteBtn" class="btn-secondary">Clear 🧹</button>
+                <button id="saveNoteBtn" class="btn-primary">Save 💾</button>
+            </div>
+        </div>
+
+        <aside class="history-panel">
+            <h2>My notes 📚</h2>
+            {% if notes %}
+                <ul class="note-list" id="noteList">
+                    {% for note in notes %}
+                        <li>
+                            <button class="note-item" data-id="{{ note.id }}">
+                                <span class="note-title">
+                                    Note #{{ forloop.counter }}
+                                </span>
+                                <span class="note-date">
+                                    {{ note.created_at|date:"M d, H:i" }}
+                                </span>
+                                <span class="note-preview">
+                                    {{ note.note_text|striptags|truncatechars:60 }}
+                                </span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No notes yet. Capture your first idea! 💡</p>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const SAVE_NOTE_URL = "{% url 'save_note' %}";
+    const LOAD_NOTE_BASE_URL = "{% url 'load_note' 0 %}".replace("/0/", "/");
+</script>
+<script src="{% static 'js/notepad.js' %}"></script>
+{% endblock %}
+
+

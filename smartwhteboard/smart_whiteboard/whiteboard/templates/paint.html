@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<section class="tool-page">
+    <div class="tool-header">
+        <h1>🎨 Paint Board</h1>
+        <p>Draw like in MS Paint – pick a color, set the brush size, and start sketching.</p>
+    </div>
+
+    <div class="paint-layout">
+        <div class="paint-toolbar">
+            <div class="toolbar-row">
+                <label>Color</label>
+                <input type="color" id="colorPicker" value="#1d4ed8">
+            </div>
+            <div class="toolbar-row">
+                <label>Tool</label>
+                <button type="button" class="btn-secondary tool-btn active" data-mode="pencil">Pencil ✏️</button>
+                <button type="button" class="btn-secondary tool-btn" data-mode="rectangle">Rectangle ▭</button>
+                <button type="button" class="btn-secondary tool-btn" data-mode="square">Square ◻</button>
+                <button type="button" class="btn-secondary tool-btn" data-mode="circle">Circle ⚪</button>
+                <button type="button" class="btn-secondary tool-btn" data-mode="triangle">Triangle 🔺</button>
+            </div>
+            <div class="toolbar-row">
+                <label>Brush size</label>
+                <input type="range" id="brushSize" min="1" max="40" value="6">
+                <span id="brushSizeValue">6 px</span>
+            </div>
+            <div class="toolbar-row">
+                <label>Shape size</label>
+                <span id="shapeSizeInfo">—</span>
+            </div>
+            <div class="toolbar-row buttons">
+                <button id="clearCanvasBtn" class="btn-secondary">Clear 🧹</button>
+                <button id="saveDrawingBtn" class="btn-primary">Save 💾</button>
+            </div>
+        </div>
+
+        <div class="paint-canvas-wrapper">
+            <canvas id="paintCanvas" width="900" height="520"></canvas>
+        </div>
+
+        <aside class="history-panel">
+            <h2>My drawings 🖼️</h2>
+            {% if drawings %}
+                <div class="thumb-grid" id="drawingList">
+                    {% for drawing in drawings %}
+                        <button class="thumb" data-id="{{ drawing.id }}" title="{{ drawing.created_at }}">
+                            <img src="{{ drawing.image_data }}" alt="Drawing {{ forloop.counter }}">
+                            <span class="thumb-meta">
+                                #{{ forloop.counter }}<br>
+                                {{ drawing.created_at|date:"M d, H:i" }}
+                            </span>
+                        </button>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No drawings yet. Create your first masterpiece! ✨</p>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const SAVE_DRAWING_URL = "{% url 'save_drawing' %}";
+    const LOAD_DRAWING_BASE_URL = "{% url 'load_drawing' 0 %}".replace("/0/", "/");
+</script>
+<script src="{% static 'js/paint.js' %}"></script>
+{% endblock %}
+
+

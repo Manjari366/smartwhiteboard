@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="dash-header">
+        <h1>Hey {{ user.username }} 👋</h1>
+        <p>Welcome to your Smart Whiteboard control center.</p>
+    </div>
+
+    <div class="tool-grid">
+        <a href="{% url 'paint' %}" class="tool-card paint">
+            <div class="icon">🎨</div>
+            <h2>Paint Board</h2>
+            <p>Draw, sketch, and brainstorm visually.</p>
+        </a>
+        <a href="{% url 'notepad' %}" class="tool-card note">
+            <div class="icon">📝</div>
+            <h2>Notepad</h2>
+            <p>Write notes, ideas, and plans.</p>
+        </a>
+        <a href="{% url 'game' %}" class="tool-card game">
+            <div class="icon">🤖</div>
+            <h2>AI Game Zone</h2>
+            <p>Practice quick math and have fun!</p>
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+

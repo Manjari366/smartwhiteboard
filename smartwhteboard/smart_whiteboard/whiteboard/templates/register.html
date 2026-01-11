@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <h1>🆕 Register</h1>
+        <p class="subtitle">Create your Smart Whiteboard account.</p>
+        <form method="post" class="auth-form" id="registerForm" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                <input type="text" id="id_username" name="username" value="{{ username|default:'' }}" required placeholder="Pick a username">
+            </div>
+            <div class="form-group">
+                <label for="id_email">Email</label>
+                <input type="email" id="id_email" name="email" value="{{ email|default:'' }}" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <input type="password" id="id_password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="id_confirm_password">Confirm Password</label>
+                <input type="password" id="id_confirm_password" name="confirm_password" required>
+            </div>
+
+            <div class="password-rules">
+                <h3>Password rules</h3>
+                <ul>
+                    <li>8–12 characters</li>
+                    <li>At least 1 uppercase letter</li>
+                    <li>At least 1 lowercase letter</li>
+                    <li>At least 2 digits</li>
+                    <li>At least 1 special: <code>@ # $ ! % &amp;</code></li>
+                </ul>
+                <p id="passwordFeedback" class="password-feedback"></p>
+            </div>
+
+            <button type="submit" class="btn-primary full-width">Register ✅</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Login here</a></p>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Frontend password validation to match backend rules
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("registerForm");
+    const passwordInput = document.getElementById("id_password");
+    const confirmInput = document.getElementById("id_confirm_password");
+    const feedback = document.getElementById("passwordFeedback");
+
+    function validatePassword() {
+        const pwd = passwordInput.value;
+        const specials = "@#$!%&";
+        let messages = [];
+
+        if (pwd.length < 8 || pwd.length > 12) {
+            messages.push("Password must be 8–12 characters long.");
+        }
+        if (!/[A-Z]/.test(pwd)) {
+            messages.push("Must contain at least one uppercase letter.");
+        }
+        if (!/[a-z]/.test(pwd)) {
+            messages.push("Must contain at least one lowercase letter.");
+        }
+        const digitCount = (pwd.match(/\d/g) || []).length;
+        if (digitCount < 2) {
+            messages.push("Must contain at least two digits.");
+        }
+        const hasSpecial = specials.split("").some(ch => pwd.includes(ch));
+        if (!hasSpecial) {
+            messages.push("Must contain at least one special character (@#$!%&).");
+        }
+
+        if (messages.length === 0) {
+            feedback.textContent = "Looks good ✔";
+            feedback.className = "password-feedback ok";
+            return true;
+        } else {
+            feedback.textContent = messages.join(" ");
+            feedback.className = "password-feedback error";
+            return false;
+        }
+    }
+
+    passwordInput.addEventListener("input", validatePassword);
+
+    form.addEventListener("submit", function (e) {
+        const pwdValid = validatePassword();
+        if (passwordInput.value !== confirmInput.value) {
+            alert("Passwords do not match.");
+            e.preventDefault();
+            return;
+        }
+        if (!pwdValid) {
+            alert("Please fix password issues before submitting.");
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %}
+
+
